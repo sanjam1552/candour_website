@@ -20,10 +20,59 @@
 (function () {
     'use strict';
 
+    // ------------------------------------------------------------------------
+    // LIVE SOCIAL FEED CONFIGURATION
+    // Primary: Live LinkedIn RSS.app JSON feed (with XML fallback)
+    // Forever fallback: Official Meta Facebook Page Plugin (zero signup/expiry)
+    // ------------------------------------------------------------------------
+    window.CANDOUR_SOCIAL_CONFIG = window.CANDOUR_SOCIAL_CONFIG || {
+        platform: 'linkedin',
+        profileUrl: 'https://www.linkedin.com/company/candour-communications/',
+        rssJsonUrl: 'https://rss.app/feeds/v1.1/hAH8zcXrtwknR94b.json',
+        rssXmlUrl: 'https://rss.app/feeds/hAH8zcXrtwknR94b.xml',
+        facebookPageUrl: 'https://www.facebook.com/CandourCom',
+        embedIframeUrl: '',
+        linkedinPostUrns: [],
+        maxPosts: 5
+    };
+
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (window.gsap && window.ScrollTrigger) {
         gsap.registerPlugin(ScrollTrigger);
     }
+
+    // ------------------------------------------------------------------------
+    // 0. MULTI-PAGE MOBILE NAVIGATION DRAWER
+    // ------------------------------------------------------------------------
+    (function initMobileNav() {
+        const toggle = document.getElementById('mobileNavToggle');
+        const drawer = document.getElementById('mobileNavDrawer');
+        if (!toggle || !drawer) return;
+
+        const closeDrawer = () => {
+            toggle.classList.remove('is-open');
+            toggle.setAttribute('aria-expanded', 'false');
+            drawer.classList.remove('is-open');
+            drawer.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+        };
+
+        toggle.addEventListener('click', () => {
+            const open = !drawer.classList.contains('is-open');
+            toggle.classList.toggle('is-open', open);
+            toggle.setAttribute('aria-expanded', String(open));
+            drawer.classList.toggle('is-open', open);
+            drawer.setAttribute('aria-hidden', String(!open));
+            document.body.style.overflow = open ? 'hidden' : '';
+        });
+
+        drawer.querySelectorAll('a').forEach((link) => {
+            link.addEventListener('click', closeDrawer);
+        });
+        window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && drawer.classList.contains('is-open')) closeDrawer();
+        });
+    })();
 
     // ------------------------------------------------------------------------
     // 1. LENIS SMOOTH SCROLLING
@@ -601,30 +650,27 @@
 
     // ------------------------------------------------------------------------
     // 3. MUSEUM-GRADE 3D PHYSICAL AWARDS GALLERY (THREE.JS)
-    //    Rebuilt to match Page 8 of Candour's Credentials Deck in silhouette,
-    //    bevelled stepped/tapered geometry, PBR materials, and plaque detail.
+    //    Curated 3-trophy exhibition (compact, poised scale — never in the face):
+    //      01. ET BrandEquity Kaleido — Specialist Agency of the Year
+    //      02. 48th BW Marketing World EXCEL — Integrated PR & Marketing (Legrand DCS)
+    //      03. IMAGEXX Awards Gold — Integrated Marketing & Multi-Channel Campaign
     // ------------------------------------------------------------------------
     const awardsCanvas = document.getElementById('awards-3d-canvas');
     const trophyCatalog = [
         {
-            step: '01 / 04 — PHYSICAL TROPHY EXHIBITION',
-            title: '15th e4m IPRCCA Awards',
-            meta: 'India PR & Corporate Communications Awards — Stepped satin-silver architectural monolith crowned with sculpted 3D mirror-copper "15" numerals (Databricks — Technology).'
+            step: '01 / 03',
+            title: 'ET BrandEquity Kaleido — Specialist Agency of the Year',
+            meta: 'Multi-faceted jewel-crystal & titanium "K" sculpture on a brushed champagne-aluminium plinth.'
         },
         {
-            step: '02 / 04 — PHYSICAL TROPHY EXHIBITION',
-            title: '48th BW Marketing World EXCEL Awards',
-            meta: 'Integrated PR Marketing Campaign — Tapered brushed-gold monolith on a stepped obsidian plinth honouring Candour Communications & Legrand Data Center Solutions.'
+            step: '02 / 03',
+            title: 'BW EXCEL 2026 — Integrated PR & Marketing',
+            meta: 'Tapered 24k satin-gold obelisk on a piano-black plinth honouring Legrand Data Center Solutions.'
         },
         {
-            step: '03 / 04 — PHYSICAL TROPHY EXHIBITION',
-            title: '48th BW Marketing World EXCEL Awards — Education',
-            meta: 'Celebrating Excellence in Communication & Engagement — Tapered brushed-gold monolith on a stepped obsidian plinth honouring NIIT University & Candour Communications.'
-        },
-        {
-            step: '04 / 04 — PHYSICAL TROPHY EXHIBITION',
-            title: 'ET BrandEquity Kaleido Awards',
-            meta: 'Specialist Agency of the Year — Multi-faceted jewel-toned crystal & silver "K" sculpture mounted on a brushed champagne-aluminium plinth.'
+            step: '03 / 03',
+            title: 'IMAGEXX Gold — Integrated Marketing Campaign',
+            meta: 'Architectural obsidian & burnished gold monolith crowned with a sculpted 3D Gold Star emblem.'
         }
     ];
 
@@ -658,9 +704,9 @@
         const initDim = setAwardsSize();
 
         const awScene = new THREE.Scene();
-        // Heroic low-angle product-commercial camera (matches trophies-reference.jpg perspective!)
-        const awCamera = new THREE.PerspectiveCamera(29, initDim.w / initDim.h, 0.1, 100);
-        awCamera.position.set(0.35, 0.18, 12.15);
+        // Poised gallery-distance camera so trophies sit gracefully — never overpowering
+        const awCamera = new THREE.PerspectiveCamera(28, initDim.w / initDim.h, 0.1, 100);
+        awCamera.position.set(0.25, 0.28, 14.35);
 
         // Calibrated Luxury Product Studio Rig (Warm Key + Front Metallic Specular Fill + Dual Rim)
         const hemi = new THREE.HemisphereLight(0xfff9f4, 0x120c1c, 0.85);
@@ -858,8 +904,8 @@
             return m;
         }
 
-        // Right-Aligned Exhibition Offset — generous breathing room clear of the left readout card!
-        const getGalleryOffsetX = () => (window.innerWidth < 1140 ? 0.0 : 3.04);
+        // Right-Aligned Exhibition Offset — generous breathing room clear of the left narrative column
+        const getGalleryOffsetX = () => (window.innerWidth < 1140 ? 0.0 : 2.38);
         let galleryOffsetX = getGalleryOffsetX();
 
         // Seamless Carved Matte Travertine Limestone Plinth (zero horizontal rings & zero UV wrap seam!)
@@ -939,15 +985,15 @@
         });
 
         const pedestal = new THREE.Mesh(
-            new THREE.CylinderGeometry(3.62, 3.70, 0.74, 96),
+            new THREE.CylinderGeometry(2.92, 3.0, 0.62, 96),
             [stoneSideMat, stoneTopMat, stoneSideMat]
         );
-        pedestal.position.set(galleryOffsetX, -1.78, 0);
+        pedestal.position.set(galleryOffsetX, -1.72, 0);
         pedestal.receiveShadow = true;
         awScene.add(pedestal);
 
         const pedRing = new THREE.Mesh(
-            new THREE.TorusGeometry(3.62, 0.011, 16, 112),
+            new THREE.TorusGeometry(2.92, 0.01, 16, 112),
             new THREE.MeshStandardMaterial({
                 color: 0xdba06b,
                 metalness: 0.85,
@@ -1622,32 +1668,206 @@
             return group;
         }
 
+        // ---- TROPHY 3: IMAGEXX Gold — Integrated Marketing & Multi-Channel Campaign Monolith ----
+        function buildIntegratedMarketing3DTrophy() {
+            const group = new THREE.Group();
+
+            // Brushed deep obsidian-graphite architectural spine
+            const obsidianMat = new THREE.MeshPhysicalMaterial({
+                color: 0x16121f,
+                bumpMap: brushedVBump,
+                bumpScale: 0.0022,
+                metalness: 0.58,
+                roughness: 0.22,
+                clearcoat: 0.75,
+                clearcoatRoughness: 0.14,
+                envMapIntensity: 1.35
+            });
+
+            // Warm burnished rose-gold / champagne metallic trim
+            const roseGoldMat = new THREE.MeshStandardMaterial({
+                color: 0xe6a856,
+                bumpMap: brushedHBump,
+                bumpScale: 0.003,
+                metalness: 0.9,
+                roughness: 0.2,
+                envMapIntensity: 1.55
+            });
+
+            // Stepped obsidian lower plinth
+            const foot = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.24, 0.54), obsidianMat);
+            foot.position.y = -1.28;
+            foot.castShadow = true;
+            foot.receiveShadow = true;
+            group.add(foot);
+
+            // Champagne-gold collar fillet
+            const collar = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.048, 0.44), roseGoldMat);
+            collar.position.y = -1.14;
+            group.add(collar);
+
+            // Engraved obsidian & gold front plaque
+            const frontTex = makeEngravedTexture((ctx, w, h) => {
+                const bg = ctx.createLinearGradient(0, 0, w * 0.9, h);
+                bg.addColorStop(0.0, '#1e1729');
+                bg.addColorStop(0.45, '#120e1a');
+                bg.addColorStop(1.0, '#0a0710');
+                ctx.fillStyle = bg;
+                ctx.fillRect(0, 0, w, h);
+                addBrushedGrain(ctx, w, h, true, 0.032);
+
+                // Crisp metallic gold inset border
+                ctx.strokeStyle = 'rgba(244, 194, 98, 0.85)';
+                ctx.lineWidth = 10;
+                ctx.strokeRect(48, 48, w - 96, h - 96);
+
+                // Inner subtle magenta-to-gold hairline rule at top
+                const bar = ctx.createLinearGradient(120, 0, w - 120, 0);
+                bar.addColorStop(0.0, '#e60099');
+                bar.addColorStop(0.55, '#ff7a2b');
+                bar.addColorStop(1.0, '#ffd473');
+                ctx.fillStyle = bar;
+                ctx.fillRect(140, 128, w - 280, 10);
+
+                // Emblem Wordmark
+                ctx.textAlign = 'center';
+                ctx.fillStyle = '#ffd984';
+                ctx.font = '800 52px "Plus Jakarta Sans", sans-serif';
+                ctx.fillText('GOLD · 2024', w / 2, 232);
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '900 108px "Plus Jakarta Sans", sans-serif';
+                ctx.fillText('IMAGEXX', w / 2, 366);
+
+                ctx.fillStyle = 'rgba(255, 224, 152, 0.88)';
+                ctx.font = '700 32px "Plus Jakarta Sans", sans-serif';
+                ctx.fillText('INTEGRATED & MULTI-CHANNEL', w / 2, 434);
+
+                // Thin divider
+                ctx.fillStyle = 'rgba(244, 194, 98, 0.55)';
+                ctx.fillRect(220, 486, w - 440, 4);
+
+                ctx.fillStyle = '#ffffff';
+                ctx.font = '700 44px "Plus Jakarta Sans", sans-serif';
+                ctx.fillText('Integrated Marketing', w / 2, 578);
+                ctx.fillText('Campaign', w / 2, 636);
+
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.72)';
+                ctx.font = '600 36px "Plus Jakarta Sans", sans-serif';
+                ctx.fillText('Candour Communications', w / 2, 766);
+
+                ctx.fillStyle = '#ff9d47';
+                ctx.font = '700 30px "Plus Jakarta Sans", sans-serif';
+                ctx.fillText('SPECIALIST CONSULTANCY WINNER', w / 2, 836);
+            }, 960, 1024);
+
+            const frontMat = new THREE.MeshPhysicalMaterial({
+                map: frontTex,
+                bumpMap: brushedHBump,
+                bumpScale: 0.0014,
+                metalness: 0.42,
+                roughness: 0.24,
+                clearcoat: 0.8,
+                clearcoatRoughness: 0.12,
+                envMapIntensity: 1.25
+            });
+
+            const body = new THREE.Mesh(
+                new THREE.BoxGeometry(1.36, 1.48, 0.34),
+                [obsidianMat, obsidianMat, roseGoldMat, obsidianMat, frontMat, obsidianMat]
+            );
+            body.position.y = -0.38;
+            body.castShadow = true;
+            body.receiveShadow = true;
+            group.add(body);
+
+            // Side vertical champagne-gold architectural fins framing the plaque
+            const finGeo = new THREE.BoxGeometry(0.055, 1.56, 0.38);
+            const leftFin = new THREE.Mesh(finGeo, roseGoldMat);
+            leftFin.position.set(-0.70, -0.36, 0);
+            const rightFin = new THREE.Mesh(finGeo, roseGoldMat);
+            rightFin.position.set(0.70, -0.36, 0);
+            leftFin.castShadow = true;
+            rightFin.castShadow = true;
+            group.add(leftFin, rightFin);
+
+            // Sculpted halo ring & bevelled 3D 5-point Metallic Gold Star crown
+            const halo = new THREE.Mesh(
+                new THREE.TorusGeometry(0.56, 0.036, 18, 64),
+                roseGoldMat
+            );
+            halo.position.set(0, 0.90, -0.02);
+            halo.castShadow = true;
+            group.add(halo);
+
+            const starShape = new THREE.Shape();
+            const spikes = 5;
+            const outerR = 0.48;
+            const innerR = 0.20;
+            for (let i = 0; i < spikes * 2; i++) {
+                const ang = (i * Math.PI) / spikes - Math.PI / 2;
+                const rad = i % 2 === 0 ? outerR : innerR;
+                const x = Math.cos(ang) * rad;
+                const y = Math.sin(ang) * rad;
+                if (i === 0) starShape.moveTo(x, y);
+                else starShape.lineTo(x, y);
+            }
+            starShape.closePath();
+
+            const starMesh = new THREE.Mesh(
+                new THREE.ExtrudeGeometry(starShape, {
+                    depth: 0.14,
+                    bevelEnabled: true,
+                    bevelSegments: 5,
+                    steps: 1,
+                    bevelSize: 0.022,
+                    bevelThickness: 0.022
+                }),
+                roseGoldMat
+            );
+            starMesh.position.set(0, 0.90, -0.07);
+            starMesh.castShadow = true;
+            group.add(starMesh);
+
+            // Slender metallic plinth stem connecting body to star crown
+            const stem = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.18, 0.16), roseGoldMat);
+            stem.position.set(0, 0.40, 0);
+            group.add(stem);
+
+            group.add(createContactShadow(1.88, 0.98));
+            return group;
+        }
+
+        // Exact Client-Requested 3-Trophy Exhibition Order:
+        //   01: Specialist Agency of the Year (ET BrandEquity Kaleido)
+        //   02: Integrated PR & Marketing Campaign (48th BW EXCEL — Legrand DCS)
+        //   03: Integrated Marketing Campaign Gold (IMAGEXX Gold Sculptural Star)
         const trophies = [
-            buildIPRCCA3DTrophy(),
-            buildGoldExcel3DTrophy('Legrand Data', 'Center Solutions', 'Integrated PR Marketing Campaign'),
-            buildGoldExcel3DTrophy('NIIT University', '', 'Education'),
-            buildKaleidoAcrylic3DTrophy()
+            buildKaleidoAcrylic3DTrophy(),
+            buildGoldExcel3DTrophy('Legrand Data', 'Center Solutions', 'Integrated PR & Marketing'),
+            buildIntegratedMarketing3DTrophy()
         ];
 
-        // Balanced Exhibition Spacing on the Compact Right-Aligned Travertine Plinth
+        // Refined Compact Scale (~26% smaller — elegant & poised, not overpowering)
+        const TROPHY_SCALE = 0.74;
         const getFinalSlots = (offsetX) => [
-            { x: offsetX - 2.24, y: 0.0, z: -0.14, rotY: 0.18 },
-            { x: offsetX - 0.74, y: 0.0, z: 0.15, rotY: 0.07 },
-            { x: offsetX + 0.74, y: 0.0, z: 0.15, rotY: -0.07 },
-            { x: offsetX + 2.24, y: 0.0, z: -0.14, rotY: -0.18 }
+            { x: offsetX - 1.72, y: -0.365, z: -0.10, rotY: 0.18 },
+            { x: offsetX,        y: -0.365, z: 0.16,  rotY: 0.0 },
+            { x: offsetX + 1.72, y: -0.365, z: -0.10, rotY: -0.18 }
         ];
         let finalSlots = getFinalSlots(galleryOffsetX);
 
         trophies.forEach((t) => {
-            t.position.set(galleryOffsetX + 9.4, 0.16, 1.2);
-            t.rotation.set(0.05, -Math.PI * 1.12, 0.03);
+            t.scale.setScalar(TROPHY_SCALE);
+            t.position.set(galleryOffsetX + 8.6, -0.22, 0.8);
+            t.rotation.set(0.04, -Math.PI * 0.95, 0.02);
             awScene.add(t);
         });
 
         const stepEl = document.getElementById('trophyStepCounter');
         const titleEl = document.getElementById('trophyActiveTitle');
         const metaEl = document.getElementById('trophyActiveMeta');
-        const dotEls = document.querySelectorAll('.trophy-dot');
+        const dotEls = document.querySelectorAll('.trophy-dot, .award-step-link');
         let lastActiveIdx = -1;
 
         function setReadout(idx) {
@@ -1719,9 +1939,9 @@
 
         gsap.fromTo(
             trophies[0].position,
-            { x: galleryOffsetX + 9.4 },
+            { x: galleryOffsetX + 8.6 },
             {
-                x: galleryOffsetX + 3.4,
+                x: galleryOffsetX + 2.4,
                 ease: 'none',
                 scrollTrigger: {
                     trigger: '#awardsPinnedStage',
@@ -1737,25 +1957,25 @@
             scrollTrigger: {
                 trigger: '#awardsPinnedStage',
                 start: 'top top',
-                end: '+=270%',
+                end: '+=165%',
                 pin: true,
                 scrub: 1,
                 onUpdate: (self) => {
-                    const idx = Math.min(3, Math.floor(self.progress * 4));
+                    const idx = Math.min(2, Math.floor(self.progress * 3));
                     setReadout(idx);
                     renderAwardsFrame(true);
                 }
             }
         });
 
-        // Clickable Trophy Dots — jump smoothly to the selected trophy's exhibition beat
+        // Clickable Trophy Step Links — jump smoothly to the selected trophy's exhibition beat
         dotEls.forEach((dot, idx) => {
             dot.addEventListener('click', () => {
                 setReadout(idx);
                 const st = awardsMasterTL.scrollTrigger;
                 if (st) {
-                    const stepFractions = [0.16, 0.42, 0.68, 0.94];
-                    const targetScrollY = st.start + (st.end - st.start) * stepFractions[idx];
+                    const stepFractions = [0.22, 0.56, 0.90];
+                    const targetScrollY = st.start + (st.end - st.start) * (stepFractions[idx] || 0.9);
                     if (lenis) {
                         lenis.scrollTo(targetScrollY);
                     } else {
@@ -1768,7 +1988,7 @@
 
         trophies.forEach((trophy, idx) => {
             const slot = finalSlots[idx];
-            const startAt = idx * 0.78;
+            const startAt = idx * 0.72;
 
             awardsMasterTL.to(
                 trophy.position,
@@ -1776,7 +1996,7 @@
                     x: slot.x,
                     y: slot.y,
                     z: slot.z,
-                    duration: 1.05,
+                    duration: 0.95,
                     ease: 'power3.out'
                 },
                 startAt
@@ -1788,7 +2008,7 @@
                     x: 0,
                     y: slot.rotY,
                     z: 0,
-                    duration: 1.05,
+                    duration: 0.95,
                     ease: 'power2.out'
                 },
                 startAt
@@ -1798,12 +2018,12 @@
         awardsMasterTL.to(
             awCamera.position,
             {
-                z: 11.55,
-                y: 0.16,
-                duration: 0.7,
+                z: 13.45,
+                y: 0.14,
+                duration: 0.65,
                 ease: 'sine.inOut'
             },
-            2.9
+            2.1
         );
 
         renderAwardsFrame(true);
@@ -1811,6 +2031,7 @@
         window.addEventListener('resize', () => {
             const { w, h } = setAwardsSize();
             galleryOffsetX = getGalleryOffsetX();
+            finalSlots = getFinalSlots(galleryOffsetX);
             pedestal.position.x = galleryOffsetX;
             pedRing.position.x = galleryOffsetX;
             if (stageEl) cachedStageRect = stageEl.getBoundingClientRect();
@@ -2099,6 +2320,13 @@
 
         if (workArchiveHeader) workArchiveHeader.style.display = shownArchiveCount > 0 ? '' : 'none';
         if (workArchiveGrid) workArchiveGrid.style.display = shownArchiveCount > 0 ? '' : 'none';
+
+        // Grouped Case Studies Showcases on case-studies.html
+        document.querySelectorAll('.case-category-showcase').forEach((group) => {
+            const visibleCards = Array.from(group.querySelectorAll('[data-work-category]'))
+                .filter((c) => c.style.display !== 'none');
+            group.style.display = visibleCards.length > 0 ? '' : 'none';
+        });
 
         if (workTallyEl) {
             const noun = shownWork.length === 1 ? 'Verified Mandate' : 'Verified Mandates';
@@ -2400,13 +2628,15 @@
     // 11. CINEMATIC ENTRANCE & EDITORIAL SCROLL REVEALS
     // ------------------------------------------------------------------------
     if (!prefersReducedMotion && window.gsap) {
-        const heroTL = gsap.timeline({ defaults: { ease: 'power4.out' } });
-        heroTL
-            .from('.hero-identity-lockup', { y: 20, opacity: 0, duration: 0.9 })
-            .from('.hero-headline .line-reveal', { yPercent: 112, duration: 1.12, stagger: 0.12 }, '-=0.55')
-            .from('.hero-subline', { y: 22, opacity: 0, duration: 0.85 }, '-=0.7')
-            .from('.hero-actions', { y: 18, opacity: 0, duration: 0.78 }, '-=0.6')
-            .from('.hero-footer-bar', { opacity: 0, duration: 0.95 }, '-=0.5');
+        if (document.querySelector('.hero-headline')) {
+            const heroTL = gsap.timeline({ defaults: { ease: 'power4.out' } });
+            heroTL
+                .from('.hero-identity-lockup', { y: 20, opacity: 0, duration: 0.9 })
+                .from('.hero-headline .line-reveal', { yPercent: 112, duration: 1.12, stagger: 0.12 }, '-=0.55')
+                .from('.hero-subline', { y: 22, opacity: 0, duration: 0.85 }, '-=0.7')
+                .from('.hero-actions', { y: 18, opacity: 0, duration: 0.78 }, '-=0.6')
+                .from('.hero-footer-bar', { opacity: 0, duration: 0.95 }, '-=0.5');
+        }
 
         document.querySelectorAll('[data-count-to]').forEach((counterEl) => {
             const targetVal = parseInt(counterEl.getAttribute('data-count-to'), 10);
@@ -2441,6 +2671,308 @@
             });
         });
     }
+
+    // ------------------------------------------------------------------------
+    // 11B. AUTO-SCROLLING SERVICES CAROUSEL (CLEAN, CALM, NO LEFT COLUMN)
+    // ------------------------------------------------------------------------
+    (function initServicesAutoCarousel() {
+        const track = document.getElementById('servicesCarouselTrack');
+        const viewport = document.getElementById('servicesCarouselViewport');
+        if (!track || !viewport) return;
+
+        const cards = Array.from(track.querySelectorAll('.service-deck-card'));
+        const pills = Array.from(document.querySelectorAll('.svc-pill-btn[data-svc-index]'));
+        const prevBtn = document.getElementById('svcPrevBtn');
+        const nextBtn = document.getElementById('svcNextBtn');
+        const progressMeter = document.getElementById('svcProgressMeter');
+        if (!cards.length) return;
+
+        let activeIdx = 0;
+        let timer = null;
+        let paused = false;
+        let sectionVisible = false;
+        let userInteracted = false;
+
+        const getOffsetFor = (idx) => {
+            const card = cards[idx];
+            if (!card) return 0;
+            const maxShift = Math.max(0, track.scrollWidth - viewport.clientWidth);
+            return Math.min(maxShift, card.offsetLeft);
+        };
+
+        const goTo = (idx) => {
+            activeIdx = (idx + cards.length) % cards.length;
+            cards.forEach((c, i) => c.classList.toggle('is-active', i === activeIdx));
+            pills.forEach((p, i) => p.classList.toggle('is-active', i === activeIdx));
+            if (progressMeter) {
+                progressMeter.style.width = `${(((activeIdx + 1) / cards.length) * 100).toFixed(2)}%`;
+            }
+            const shift = getOffsetFor(activeIdx);
+            track.style.transform = `translate3d(-${shift.toFixed(1)}px, 0, 0)`;
+        };
+
+        const stopAuto = () => {
+            if (timer) {
+                clearInterval(timer);
+                timer = null;
+            }
+        };
+
+        const startAuto = () => {
+            stopAuto();
+            if (prefersReducedMotion || !sectionVisible) return;
+            timer = setInterval(() => {
+                if (!paused && sectionVisible) goTo(activeIdx + 1);
+            }, 4200);
+        };
+
+        pills.forEach((pill, i) => {
+            pill.addEventListener('click', () => {
+                userInteracted = true;
+                goTo(i);
+                startAuto();
+            });
+        });
+        if (prevBtn) prevBtn.addEventListener('click', () => { userInteracted = true; goTo(activeIdx - 1); startAuto(); });
+        if (nextBtn) nextBtn.addEventListener('click', () => { userInteracted = true; goTo(activeIdx + 1); startAuto(); });
+
+        const pauseShell = document.getElementById('services');
+        if (pauseShell) {
+            pauseShell.addEventListener('mouseenter', () => { paused = true; });
+            pauseShell.addEventListener('mouseleave', () => { paused = false; });
+            pauseShell.addEventListener('focusin', () => { paused = true; });
+            pauseShell.addEventListener('focusout', () => { paused = false; });
+
+            if ('IntersectionObserver' in window) {
+                let firstEnter = true;
+                const svcIO = new IntersectionObserver((entries) => {
+                    const visible = Boolean(entries[0] && entries[0].isIntersecting);
+                    sectionVisible = visible;
+                    if (visible) {
+                        if (firstEnter && !userInteracted) {
+                            firstEnter = false;
+                            goTo(0);
+                        }
+                        startAuto();
+                    } else {
+                        stopAuto();
+                    }
+                }, { threshold: 0.2 });
+                svcIO.observe(pauseShell);
+            } else {
+                sectionVisible = true;
+                startAuto();
+            }
+        } else {
+            sectionVisible = true;
+            startAuto();
+        }
+
+        // Touch swipe support on mobile/tablet
+        let touchStartX = 0;
+        viewport.addEventListener('touchstart', (e) => {
+            if (e.touches && e.touches[0]) touchStartX = e.touches[0].clientX;
+            paused = true;
+        }, { passive: true });
+        viewport.addEventListener('touchend', (e) => {
+            if (e.changedTouches && e.changedTouches[0]) {
+                const dx = e.changedTouches[0].clientX - touchStartX;
+                if (Math.abs(dx) > 45) {
+                    userInteracted = true;
+                    goTo(dx < 0 ? activeIdx + 1 : activeIdx - 1);
+                }
+            }
+            paused = false;
+        }, { passive: true });
+
+        window.addEventListener('resize', () => goTo(activeIdx), { passive: true });
+        goTo(0);
+    })();
+
+    // ------------------------------------------------------------------------
+    // 11C. LIVE SOCIAL PULSE FEED (blog.html — LINKEDIN LIVE + FB FOREVER FALLBACK)
+    // ------------------------------------------------------------------------
+    (function initLiveSocialFeed() {
+        const mount = document.getElementById('liveSocialMount');
+        const grid = document.getElementById('liveSocialFeedGrid');
+        const embedHost = document.getElementById('liveSocialEmbedHost');
+        const placeholder = document.getElementById('liveSocialPlaceholder');
+        if (!mount || !grid) return;
+
+        const cfg = window.CANDOUR_SOCIAL_CONFIG || {};
+        const maxPosts = Math.min(5, Math.max(1, parseInt(mount.dataset.maxPosts || cfg.maxPosts || '5', 10) || 5));
+
+        const stripHtml = (s) => {
+            const div = document.createElement('div');
+            div.innerHTML = String(s || '');
+            return (div.textContent || div.innerText || '').replace(/\u00a0/g, ' ').replace(/\s+/g, ' ').trim();
+        };
+
+        const trimAtWord = (text, limit) => {
+            const clean = stripHtml(text);
+            if (clean.length <= limit) return clean;
+            const cut = clean.slice(0, limit);
+            const lastSpace = cut.lastIndexOf(' ');
+            return (lastSpace > limit * 0.65 ? cut.slice(0, lastSpace) : cut).replace(/[.,;:!?—-]+$/, '') + '…';
+        };
+
+        const formatDate = (iso) => {
+            if (!iso) return '';
+            const d = new Date(iso);
+            if (Number.isNaN(d.getTime())) return String(iso).slice(0, 10);
+            return d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+        };
+
+        const showLiveContainer = () => {
+            if (placeholder) placeholder.style.display = 'none';
+        };
+
+        const renderPosts = (items, sourceLabel) => {
+            if (!items || !items.length) return false;
+            showLiveContainer();
+            const shown = items.slice(0, maxPosts);
+            grid.classList.toggle('is-five-up', shown.length === 5);
+            grid.style.display = 'grid';
+            grid.innerHTML = '';
+
+            shown.forEach((item) => {
+                const card = document.createElement('a');
+                card.className = 'social-post-card';
+                card.href = item.url || cfg.profileUrl || 'https://www.linkedin.com/company/candour-communications/';
+                card.target = '_blank';
+                card.rel = 'noopener noreferrer';
+
+                const bodyText = trimAtWord(item.summary || item.title || '', 165);
+                const dateLabel = formatDate(item.date);
+
+                const mediaEl = item.image
+                    ? (() => {
+                        const wrap = document.createElement('div');
+                        wrap.className = 'social-post-media';
+                        const img = document.createElement('img');
+                        img.src = item.image;
+                        img.alt = trimAtWord(bodyText, 80) || 'Candour Communications LinkedIn post';
+                        img.loading = 'lazy';
+                        img.decoding = 'async';
+                        img.referrerPolicy = 'no-referrer';
+                        img.addEventListener('error', () => wrap.remove());
+                        wrap.appendChild(img);
+                        return wrap;
+                    })()
+                    : null;
+
+                if (mediaEl) card.appendChild(mediaEl);
+
+                const body = document.createElement('div');
+                body.className = 'social-post-body';
+                const top = document.createElement('div');
+                top.className = 'social-post-top';
+                top.innerHTML = `<span class="src-tag">${sourceLabel}</span><span>${dateLabel}</span>`;
+                const p = document.createElement('p');
+                p.className = 'social-post-excerpt';
+                p.textContent = bodyText;
+                const cta = document.createElement('span');
+                cta.className = 'social-post-link';
+                cta.textContent = 'Read on LinkedIn ↗';
+
+                body.append(top, p, cta);
+                card.appendChild(body);
+                grid.appendChild(card);
+            });
+            return true;
+        };
+
+        const mountFacebookFallback = () => {
+            if (!cfg.facebookPageUrl || !embedHost) return;
+            grid.style.display = 'none';
+            const fbHref = encodeURIComponent(cfg.facebookPageUrl);
+            const fbSrc = `https://www.facebook.com/plugins/page.php?href=${fbHref}&tabs=timeline&width=500&height=580&small_header=true&adapt_container_width=true&hide_cover=false&show_facepile=false`;
+            embedHost.innerHTML = `
+                <div class="social-fb-fallback-wrap">
+                    <iframe class="social-fb-iframe" src="${fbSrc}" width="500" height="580" style="border:none;overflow:hidden" scrolling="no" frameborder="0" allowfullscreen="true" allow="autoplay; clipboard-write; encrypted-media; picture-in-picture; web-share" loading="lazy" title="Candour Communications Facebook Timeline"></iframe>
+                </div>
+            `;
+            if (placeholder) placeholder.style.display = 'flex';
+        };
+
+        // Mode 1: Direct iframe embed override (SociableKIT / Elfsight / Taggbox)
+        if (cfg.embedIframeUrl && embedHost) {
+            showLiveContainer();
+            grid.style.display = 'none';
+            embedHost.innerHTML = `<iframe class="social-embed-frame" src="${cfg.embedIframeUrl}" title="Candour Communications Latest Posts" loading="lazy"></iframe>`;
+            return;
+        }
+
+        // Mode 2: Official LinkedIn post embeds override
+        if (Array.isArray(cfg.linkedinPostUrns) && cfg.linkedinPostUrns.length && embedHost) {
+            showLiveContainer();
+            grid.style.display = 'none';
+            const urns = cfg.linkedinPostUrns.slice(0, maxPosts);
+            embedHost.innerHTML = `<div class="linkedin-embeds-grid">${urns.map((urn) => {
+                const clean = String(urn).trim();
+                return `<iframe class="linkedin-post-iframe" src="https://www.linkedin.com/embed/feed/update/${encodeURIComponent(clean)}" allowfullscreen title="Candour Communications LinkedIn Post" loading="lazy"></iframe>`;
+            }).join('')}</div>`;
+            return;
+        }
+
+        const parseXmlFeed = (xmlText) => {
+            const doc = new DOMParser().parseFromString(xmlText, 'text/xml');
+            return Array.from(doc.querySelectorAll('item')).map((el) => {
+                const getTxt = (sel) => {
+                    const n = el.querySelector(sel);
+                    return n ? n.textContent : '';
+                };
+                const mediaNode = el.getElementsByTagName('media:content')[0] || el.getElementsByTagName('enclosure')[0];
+                let img = mediaNode ? mediaNode.getAttribute('url') : '';
+                if (!img) {
+                    const descHtml = getTxt('description');
+                    const m = descHtml.match(/<img[^>]+src=["']([^"']+)["']/i);
+                    if (m) img = m[1];
+                }
+                return {
+                    title: stripHtml(getTxt('title')),
+                    summary: stripHtml(getTxt('description')),
+                    url: getTxt('link') || cfg.profileUrl,
+                    image: img || '',
+                    date: getTxt('pubDate') || ''
+                };
+            });
+        };
+
+        const loadXmlFallback = () => {
+            if (!cfg.rssXmlUrl) {
+                mountFacebookFallback();
+                return;
+            }
+            fetch(cfg.rssXmlUrl)
+                .then((r) => r.ok ? r.text() : Promise.reject(new Error('XML HTTP error')))
+                .then((xmlText) => {
+                    const items = parseXmlFeed(xmlText);
+                    if (!renderPosts(items, 'LINKEDIN')) mountFacebookFallback();
+                })
+                .catch(() => mountFacebookFallback());
+        };
+
+        // Mode 3: Primary live LinkedIn JSON feed -> XML fallback -> Facebook forever fallback
+        if (cfg.rssJsonUrl) {
+            fetch(cfg.rssJsonUrl)
+                .then((r) => r.ok ? r.json() : Promise.reject(new Error('JSON HTTP error')))
+                .then((data) => {
+                    const rawList = Array.isArray(data) ? data : (data.items || data.posts || []);
+                    const normalized = rawList.map((entry) => ({
+                        title: stripHtml(entry.title || ''),
+                        summary: stripHtml(entry.content_text || entry.description || entry.caption || entry.summary || ''),
+                        url: entry.url || entry.link || entry.permalink || cfg.profileUrl,
+                        image: entry.image || entry.mediaUrl || entry.thumbnail || (entry.attachments && entry.attachments[0] && entry.attachments[0].url) || '',
+                        date: entry.date_published || entry.timestamp || ''
+                    }));
+                    if (!renderPosts(normalized, 'LINKEDIN')) loadXmlFallback();
+                })
+                .catch(() => loadXmlFallback());
+        } else {
+            loadXmlFallback();
+        }
+    })();
 
     // ------------------------------------------------------------------------
     // 12. RELIABLE IMAGE PRE-WARMER & TRANSIENT NETWORK RETRY
@@ -2546,9 +3078,9 @@
             const msg = msgEl ? msgEl.value.trim() : '';
             const subject = encodeURIComponent(`Website Enquiry — ${name || 'Candour Communications'}`);
             const body = encodeURIComponent(
-                `Hello Lovina & Gayan,\n\nName: ${name}\nEmail: ${email}\nMessage: ${msg}\n`
+                `Hello Suvrata & Gayan,\n\nName: ${name}\nEmail: ${email}\nMessage: ${msg}\n`
             );
-            window.location.href = `mailto:lovina@candour.co.in,gayan@candour.co.in?subject=${subject}&body=${body}`;
+            window.location.href = `mailto:suvrata@candour.co.in,gayan@candour.co.in?subject=${subject}&body=${body}`;
         });
     }
 })();
