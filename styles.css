@@ -5117,11 +5117,6 @@ button {
     display: block;
 }
 
-.social-icon-btn.is-youtube svg {
-    width: 20px;
-    height: 20px;
-}
-
 .social-icon-bar.is-light .social-icon-btn {
     background: #ffffff;
     color: var(--ink);
@@ -5166,12 +5161,6 @@ button {
     background: #111111;
     border-color: rgba(255, 255, 255, 0.28);
     box-shadow: 0 10px 22px rgba(0, 0, 0, 0.36);
-}
-
-.social-icon-bar .social-icon-btn.is-youtube:hover,
-.social-icon-bar .social-icon-btn.is-youtube:focus-visible {
-    background: #ff0000;
-    box-shadow: 0 10px 22px rgba(255, 0, 0, 0.32);
 }
 
 /* Responsive V2 Overrides */
