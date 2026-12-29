@@ -2736,7 +2736,7 @@
         if (prevBtn) prevBtn.addEventListener('click', () => { userInteracted = true; goTo(activeIdx - 1); startAuto(); });
         if (nextBtn) nextBtn.addEventListener('click', () => { userInteracted = true; goTo(activeIdx + 1); startAuto(); });
 
-        const pauseShell = document.getElementById('services');
+        const pauseShell = document.getElementById('capabilities') || document.getElementById('services');
         if (pauseShell) {
             pauseShell.addEventListener('mouseenter', () => { paused = true; });
             pauseShell.addEventListener('mouseleave', () => { paused = false; });
